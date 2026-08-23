@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>אופנת דינמו | הדפסה על חולצות - ראשון לציון</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#182236;
+    --ink-soft:#2b3654;
+    --canvas:#faf6ee;
+    --canvas-dim:#f0e9db;
+    --orange:#ff5a1f;
+    --orange-deep:#e0450f;
+    --yellow:#ffcc33;
+    --teal:#12857f;
+    --line: rgba(24,34,54,0.12);
+    --shadow: 0 18px 40px -18px rgba(24,34,54,0.35);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:'Heebo', sans-serif;
+    background:var(--canvas);
+    color:var(--ink);
+    line-height:1.5;
+    overflow-x:hidden;
+  }
+  .mono{font-family:'JetBrains Mono', monospace;}
+  img,svg{display:block; max-width:100%;}
+  a{color:inherit; text-decoration:none;}
+  ul{list-style:none;}
+  .wrap{max-width:1180px; margin:0 auto; padding:0 24px;}
+
+  /* dotted texture */
+  .halftone{
+    background-image: radial-gradient(var(--ink) 1px, transparent 1.4px);
+    background-size: 14px 14px;
+    opacity:0.06;
+    position:absolute; inset:0; pointer-events:none;
+  }
+
+  /* ===== NAV ===== */
+  header{
+    position:sticky; top:0; z-index:50;
+    background:rgba(250,246,238,0.92);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 24px;
+  }
+  .logo{
+    display:flex; align-items:center; gap:10px;
+    font-weight:900; font-size:1.35rem; letter-spacing:-0.02em;
+  }
+  .logo .mark{
+    width:38px; height:38px; border-radius:8px;
+    background:var(--ink);
+    display:flex; align-items:center; justify-content:center;
+    color:var(--yellow); font-weight:900; font-size:1.1rem;
+    transform:rotate(-6deg);
+    box-shadow:3px 3px 0 var(--orange);
+  }
+  nav.links{display:flex; gap:28px; font-weight:500; font-size:0.98rem;}
+  nav.links a{position:relative; padding:4px 0;}
+  nav.links a::after{
+    content:''; position:absolute; right:0; bottom:-2px; height:2px; width:0;
+    background:var(--orange); transition:width .25s ease;
+  }
+  nav.links a:hover::after{width:100%;}
+  .nav-cta{
+    display:inline-flex; align-items:center; gap:8px;
+    background:var(--ink); color:var(--canvas);
+    padding:10px 20px; border-radius:999px; font-weight:700; font-size:0.92rem;
+    box-shadow:3px 3px 0 var(--orange);
+    transition:transform .15s ease;
+  }
+  .nav-cta:hover{transform:translate(-2px,-2px);}
+  .burger{display:none;}
+
+  /* ===== HERO ===== */
+  .hero{
+    position:relative;
+    padding:90px 24px 70px;
+    background:linear-gradient(180deg, var(--canvas) 0%, var(--canvas-dim) 100%);
+    overflow:hidden;
+  }
+  .hero-inner{
+    max-width:1180px; margin:0 auto;
+    display:grid; grid-template-columns:1.15fr 0.85fr; gap:50px; align-items:center;
+    position:relative; z-index:2;
+  }
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    font-family:'JetBrains Mono', monospace; font-size:0.78rem; font-weight:700;
+    letter-spacing:0.06em; text-transform:uppercase;
+    background:var(--ink); color:var(--yellow);
+    padding:7px 14px; border-radius:999px; margin-bottom:24px;
+  }
+  .eyebrow .dot{width:7px; height:7px; border-radius:50%; background:var(--orange);}
+  h1{
+    font-size:clamp(2.4rem, 5.4vw, 4.1rem);
+    font-weight:900; line-height:1.05; letter-spacing:-0.02em;
+    margin-bottom:22px;
+  }
+  h1 .hi{
+    color:var(--orange);
+    position:relative;
+    display:inline-block;
+  }
+  h1 .hi::after{
+    content:''; position:absolute; right:-2%; left:-2%; bottom:6px; height:0.32em;
+    background:var(--yellow); z-index:-1; opacity:0.6;
+  }
+  .hero p.lead{
+    font-size:1.15rem; color:var(--ink-soft); max-width:520px; margin-bottom:34px;
+    font-weight:500;
+  }
+  .hero-actions{display:flex; gap:14px; flex-wrap:wrap;}
+  .btn{
+    display:inline-flex; align-items:center; gap:10px;
+    padding:15px 28px; border-radius:12px; font-weight:800; font-size:1rem;
+    border:2px solid var(--ink); cursor:pointer; transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .btn-primary{
+    background:var(--orange); color:var(--canvas); border-color:var(--orange);
+    box-shadow:4px 4px 0 var(--ink);
+  }
+  .btn-primary:hover{transform:translate(-2px,-2px); box-shadow:6px 6px 0 var(--ink);}
+  .btn-ghost{
+    background:transparent; color:var(--ink);
+    box-shadow:4px 4px 0 var(--ink);
+  }
+  .btn-ghost:hover{transform:translate(-2px,-2px); box-shadow:6px 6px 0 var(--ink); background:var(--ink); color:var(--canvas);}
+
+  /* hero visual: stack of "tag" swatches */
+  .hero-visual{position:relative; height:420px;}
+  .swatch{
+    position:absolute; border-radius:16px; border:2px solid var(--ink);
+    display:flex; flex-direction:column; justify-content:space-between;
+    padding:20px; box-shadow:var(--shadow);
+  }
+  .swatch h3{font-size:1.6rem; font-weight:900; line-height:1.15;}
+  .swatch p{font-family:'JetBrains Mono',monospace; font-size:0.72rem; opacity:.75; font-weight:700;}
+  .swatch.s1{
+    width:230px; height:260px; background:var(--orange); color:var(--canvas);
+    top:0; right:20px; transform:rotate(-7deg); z-index:3;
+  }
+  .swatch.s2{
+    width:200px; height:230px; background:var(--ink); color:var(--yellow);
+    top:110px; right:230px; transform:rotate(6deg); z-index:2;
+  }
+  .swatch.s3{
+    width:190px; height:200px; background:var(--teal); color:var(--canvas);
+    bottom:0; right:80px; transform:rotate(-3deg); z-index:1;
+  }
+  .swatch .hole{
+    width:16px; height:16px; border-radius:50%; background:var(--canvas);
+    border:2px solid var(--ink); position:absolute; top:14px; right:50%; transform:translateX(50%);
+  }
+
+  /* ===== STATS ===== */
+  .stats{
+    background:var(--ink); color:var(--canvas);
+    padding:52px 24px;
+  }
+  .stats-grid{
+    max-width:1180px; margin:0 auto;
+    display:grid; grid-template-columns:repeat(3,1fr); gap:20px; text-align:center;
+  }
+  .stat b{
+    display:block; font-size:clamp(2.4rem,5vw,3.4rem); font-weight:900; color:var(--yellow);
+    font-family:'JetBrains Mono', monospace;
+  }
+  .stat span{font-size:0.95rem; font-weight:600; opacity:0.85;}
+
+  /* ===== SECTION HEADS ===== */
+  .section{padding:96px 24px;}
+  .section-head{max-width:640px; margin-bottom:56px;}
+  .section-head .tag{
+    font-family:'JetBrains Mono', monospace; font-size:0.78rem; font-weight:700;
+    color:var(--orange-deep); letter-spacing:0.06em; text-transform:uppercase; display:block; margin-bottom:12px;
+  }
+  .section-head h2{font-size:clamp(1.9rem,3.6vw,2.7rem); font-weight:900; letter-spacing:-0.015em;}
+  .section-head p{color:var(--ink-soft); margin-top:14px; font-size:1.05rem;}
+
+  /* ===== SERVICES (hanging tags) ===== */
+  .services{background:var(--canvas-dim); position:relative;}
+  .tag-grid{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:36px 28px;
+  }
+  .tag-card{
+    position:relative; background:var(--canvas); border:2px solid var(--ink); border-radius:14px;
+    padding:30px 24px 26px; padding-top:38px;
+    box-shadow:5px 5px 0 var(--line);
+    transition:transform .2s ease, box-shadow .2s ease;
+  }
+  .tag-card:hover{transform:translateY(-6px); box-shadow:5px 11px 0 var(--orange);}
+  .tag-string{
+    position:absolute; top:-22px; right:34px; width:2px; height:22px; background:var(--ink);
+  }
+  .tag-hole{
+    position:absolute; top:-8px; right:26px; width:16px; height:16px; border-radius:50%;
+    background:var(--canvas); border:2px solid var(--ink);
+  }
+  .tag-icon{
+    width:46px; height:46px; border-radius:10px; display:flex; align-items:center; justify-content:center;
+    font-size:1.4rem; margin-bottom:16px; border:2px solid var(--ink);
+  }
+  .tag-card h3{font-size:1.2rem; font-weight:800; margin-bottom:8px;}
+  .tag-card p{color:var(--ink-soft); font-size:0.94rem;}
+  .tag-card .badge{
+    display:inline-block; margin-top:14px; font-family:'JetBrains Mono',monospace;
+    font-size:0.7rem; font-weight:700; background:var(--ink); color:var(--yellow);
+    padding:4px 10px; border-radius:999px;
+  }
+  .c1 .tag-icon{background:var(--orange); color:var(--canvas);}
+  .c2 .tag-icon{background:var(--yellow); color:var(--ink);}
+  .c3 .tag-icon{background:var(--teal); color:var(--canvas);}
+  .c4 .tag-icon{background:var(--ink); color:var(--yellow);}
+  .c5 .tag-icon{background:var(--orange); color:var(--canvas);}
+  .c6 .tag-icon{background:var(--teal); color:var(--canvas);}
+
+  /* ===== PROCESS ===== */
+  .process-grid{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:0;
+    border-top:2px solid var(--ink); border-bottom:2px solid var(--ink);
+  }
+  .process-step{
+    padding:30px 22px; border-left:2px solid var(--ink);
+    position:relative;
+  }
+  .process-step:last-child{border-left:none;}
+  .process-step .num{
+    font-family:'JetBrains Mono', monospace; font-weight:700; color:var(--orange-deep);
+    font-size:0.85rem; margin-bottom:12px; display:block;
+  }
+  .process-step h4{font-size:1.05rem; font-weight:800; margin-bottom:8px;}
+  .process-step p{font-size:0.9rem; color:var(--ink-soft);}
+
+  /* ===== TRUST / RATING ===== */
+  .trust{background:var(--ink); color:var(--canvas);}
+  .trust-inner{
+    display:grid; grid-template-columns:0.9fr 1.1fr; gap:60px; align-items:center;
+  }
+  .rating-hero{display:flex; align-items:center; gap:22px;}
+  .rating-num{font-family:'JetBrains Mono', monospace; font-weight:900; font-size:4.2rem; color:var(--yellow); line-height:1;}
+  .stars{color:var(--yellow); font-size:1.3rem; letter-spacing:2px; margin:6px 0;}
+  .rating-hero .rcount{font-size:0.95rem; opacity:0.8; font-weight:600;}
+  .bars{display:flex; flex-direction:column; gap:8px;}
+  .bar-row{display:flex; align-items:center; gap:10px; font-family:'JetBrains Mono',monospace; font-size:0.82rem;}
+  .bar-track{flex:1; height:8px; background:rgba(250,246,238,0.15); border-radius:999px; overflow:hidden;}
+  .bar-fill{height:100%; background:var(--yellow); border-radius:999px;}
+  .trust-note{
+    background:rgba(250,246,238,0.08); border:1px solid rgba(250,246,238,0.2);
+    border-radius:14px; padding:26px 28px;
+  }
+  .trust-note h3{font-size:1.3rem; font-weight:800; margin-bottom:10px;}
+  .trust-note p{opacity:0.85; font-size:0.98rem; line-height:1.65;}
+  .trust-note a{color:var(--yellow); font-weight:700; text-decoration:underline;}
+
+  /* ===== GALLERY STRIP ===== */
+  .strip{
+    display:flex; gap:16px; padding:0 24px 96px; max-width:1180px; margin:0 auto;
+    overflow-x:auto;
+  }
+  .strip .card{
+    flex:0 0 240px; height:170px; border-radius:14px; border:2px solid var(--ink);
+    display:flex; align-items:flex-end; padding:16px; font-weight:800; font-size:1.05rem;
+    box-shadow:4px 4px 0 var(--line);
+  }
+  .strip .card span{background:rgba(255,255,255,0.85); padding:4px 10px; border-radius:8px;}
+
+  /* ===== CONTACT ===== */
+  .contact{background:var(--canvas-dim);}
+  .contact-inner{
+    display:grid; grid-template-columns:1fr 1fr; gap:50px;
+  }
+  .info-card{
+    background:var(--canvas); border:2px solid var(--ink); border-radius:16px; padding:34px;
+    box-shadow:6px 6px 0 var(--orange);
+  }
+  .info-card h3{font-size:1.3rem; font-weight:800; margin-bottom:22px;}
+  .info-row{display:flex; gap:14px; margin-bottom:18px; align-items:flex-start;}
+  .info-row-pair{display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-bottom:22px;}
+  @media (max-width:520px){.info-row-pair{grid-template-columns:1fr;}}
+  .info-row .ic{
+    width:38px; height:38px; border-radius:9px; background:var(--ink); color:var(--yellow);
+    display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:1rem;
+  }
+  .info-row b{display:block; font-size:0.95rem; margin-bottom:2px;}
+  .info-row span, .info-row a{color:var(--ink-soft); font-size:0.92rem;}
+  .hours-table{width:100%; border-collapse:collapse; margin-top:8px;}
+  .hours-table td{padding:7px 0; font-size:0.92rem; border-bottom:1px dashed var(--line);}
+  .hours-table td:first-child{font-weight:700;}
+  .hours-table td:last-child{text-align:left; font-family:'JetBrains Mono',monospace; color:var(--ink-soft);}
+  .hours-table tr.today td{color:var(--orange-deep); font-weight:800;}
+
+  .cta-block{
+    background:var(--ink); border-radius:16px; padding:34px;
+    color:var(--canvas); display:flex; flex-direction:column; justify-content:center;
+  }
+  .cta-block h3{font-size:1.5rem; font-weight:900; margin-bottom:12px;}
+  .cta-block p{opacity:0.85; margin-bottom:26px; font-size:0.98rem;}
+  .cta-block .btn-primary{align-self:flex-start;}
+
+  /* ===== FOOTER ===== */
+  footer{
+    background:var(--ink); color:rgba(250,246,238,0.7);
+    padding:36px 24px; text-align:center; font-size:0.88rem;
+    border-top:2px solid var(--orange);
+  }
+  footer b{color:var(--canvas);}
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width:900px){
+    nav.links{display:none;}
+    .hero-inner{grid-template-columns:1fr; text-align:center;}
+    .hero p.lead{margin-inline:auto;}
+    .hero-actions{justify-content:center;}
+    .hero-visual{height:340px; margin-top:20px;}
+    .stats-grid{grid-template-columns:1fr; gap:32px;}
+    .tag-grid{grid-template-columns:1fr 1fr;}
+    .process-grid{grid-template-columns:1fr 1fr;}
+    .process-step{border-left:none; border-bottom:2px solid var(--ink);}
+    .trust-inner{grid-template-columns:1fr;}
+    .contact-inner{grid-template-columns:1fr;}
+  }
+  @media (max-width:560px){
+    .tag-grid{grid-template-columns:1fr;}
+    .process-grid{grid-template-columns:1fr;}
+    .swatch.s2{right:120px;}
+    .swatch.s3{right:20px;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important; scroll-behavior:auto !important;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <div class="logo">
+      <div class="mark">D</div>
+      אופנת דינמו
+    </div>
+    <nav class="links">
+      <a href="#services">שירותים</a>
+      <a href="#process">איך זה עובד</a>
+      <a href="#trust">ביקורות</a>
+      <a href="#contact">צור קשר</a>
+    </nav>
+    <a class="nav-cta" href="tel:039692171">📞 03-9692171</a>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="halftone"></div>
+  <div class="hero-inner">
+    <div>
+      <span class="eyebrow"><span class="dot"></span>הדפסה מקצועית תוך 72 שעות</span>
+      <h1>עצבו את החולצה<br>שלכם. <span class="hi">אנחנו נדפיס.</span></h1>
+      <p class="lead">פתרונות הדפסה מלאים לחיילים, בתי ספר ועסקים בראשון לציון. משלוחים מהירים, איכות מעולה ומחירים הוגנים — מחולצה בודדת ועד הזמנות גדולות.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="tel:039692171">התקשרו עכשיו</a>
+        <a class="btn btn-ghost" href="#services">כל השירותים ←</a>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="swatch s1">
+        <div class="hole"></div>
+        <div>
+          <h3>יחידות צבאיות</h3>
+          <p>סמלים · סלוגנים · דרייפיט</p>
+        </div>
+        <p class="mono">TAG // 01</p>
+      </div>
+      <div class="swatch s2">
+        <div class="hole"></div>
+        <div>
+          <h3>בתי ספר</h3>
+          <p>טיולים · סוף שנה</p>
+        </div>
+        <p class="mono">TAG // 02</p>
+      </div>
+      <div class="swatch s3">
+        <div class="hole"></div>
+        <div>
+          <h3>עסקים</h3>
+          <p>מיתוג ומדים</p>
+        </div>
+        <p class="mono">TAG // 03</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="stats">
+  <div class="stats-grid">
+    <div class="stat"><b>100+</b><span>יחידות צבאיות</span></div>
+    <div class="stat"><b>50+</b><span>קהילות ומועדים</span></div>
+    <div class="stat"><b>200+</b><span>חברות ומוסדות</span></div>
+  </div>
+</section>
+
+<section class="section services" id="services">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="tag">מה אנחנו מדפיסים</span>
+      <h2>שירות לכל צורך, מכל גיל</h2>
+      <p>מחולצה בודדת ליום הולדת ועד מדים לעשרות עובדים — כל הזמנה מקבלת את אותה רמת תשומת לב.</p>
+    </div>
+
+    <div class="tag-grid">
+      <div class="tag-card c1">
+        <div class="tag-string"></div><div class="tag-hole"></div>
+        <div class="tag-icon">🎖️</div>
+        <h3>חיילים ויחידות</h3>
+        <p>הדפסת סמלי יחידה, סלוגנים וכינויים על גופיות, כובעים וחולצות. פתרון מלא ליום גיבוש או סיום קורס.</p>
+        <span class="badge">100+ יחידות</span>
+      </div>
+
+      <div class="tag-card c2">
+        <div class="tag-string"></div><div class="tag-hole"></div>
+        <div class="tag-icon">🏫</div>
+        <h3>בתי ספר וסוף שנה</h3>
+        <p>חולצות דרייפיט לספורט, וחולצות מיוחדות לטיולים ואירועי סוף שנה — הדפסה צבעונית ומהירה בכל כמות.</p>
+        <span class="badge">מהיר ואיכותי</span>
+      </div>
+
+      <div class="tag-card c3">
+        <div class="tag-string"></div><div class="tag-hole"></div>
+        <div class="tag-icon">💼</div>
+        <h3>עסקים ומיתוג</h3>
+        <p>מיתוג מקצועי לעסקים ולעובדים — חולצות, פולו ומוצרי פרסום עם לוגו החברה, במראה אחיד ומייצג.</p>
+        <span class="badge">200+ חברות</span>
+      </div>
+
+      <div class="tag-card c4">
+        <div class="tag-string"></div><div class="tag-hole"></div>
+        <div class="tag-icon">✏️</div>
+        <h3>עיצוב אישי</h3>
+        <p>עצבו חולצה ייחודית משלכם — טקסט, תמונה או עיצוב מיוחד לאירוע. מושלם למתנה, זוגות או הומור אישי.</p>
+        <span class="badge">100% אישי</span>
+      </div>
+
+      <div class="tag-card c5">
+        <div class="tag-string"></div><div class="tag-hole"></div>
+        <div class="tag-icon">🧢</div>
+        <h3>גופיות וכובעים</h3>
+        <p>הדפסת סמלים וסלוגנים על גופיות וכובעים — מושלם לימי כיף, תנועות נוער ואירועי קהילה.</p>
+        <span class="badge">כל כמות</span>
+      </div>
+
+      <div class="tag-card c6">
+        <div class="tag-string"></div><div class="tag-hole"></div>
+        <div class="tag-icon">👕</div>
+        <h3>פולו ומוצרי פרסום</h3>
+        <p>פולו ומוצרי פרסום עם הלוגו שלכם — פתרון שלם למתנות עובדים, כנסים ואירועי חברה.</p>
+        <span class="badge">מיתוג עסקי</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="process">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="tag">איך זה עובד</span>
+      <h2>מהרעיון לחולצה ביד — ב-4 צעדים</h2>
+    </div>
+    <div class="process-grid">
+      <div class="process-step">
+        <span class="num">01</span>
+        <h4>בוחרים עיצוב</h4>
+        <p>שולחים טקסט, תמונה או לוגו — או מתייעצים איתנו על עיצוב.</p>
+      </div>
+      <div class="process-step">
+        <span class="num">02</span>
+        <h4>בוחרים בגד</h4>
+        <p>חולצה, דרייפיט, גופייה, כובע או פולו — בכל צבע ומידה.</p>
+      </div>
+      <div class="process-step">
+        <span class="num">03</span>
+        <h4>אנחנו מדפיסים</h4>
+        <p>הדפסה איכותית תוך עד 72 שעות, גם בכמויות גדולות.</p>
+      </div>
+      <div class="process-step">
+        <span class="num">04</span>
+        <h4>מקבלים במהירות</h4>
+        <p>איסוף מהחנות בז'בוטינסקי 16, או משלוח מהיר עד הבית.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="trust" id="trust">
+  <div class="wrap trust-inner">
+    <div>
+      <div class="rating-hero">
+        <div>
+          <div class="rating-num">4.8</div>
+        </div>
+        <div>
+          <div class="stars">★★★★★</div>
+          <div class="rcount">מבוסס על 50 ביקורות בגוגל</div>
+        </div>
+      </div>
+      <div class="bars" style="margin-top:26px;">
+        <div class="bar-row"><span>5</span><div class="bar-track"><div class="bar-fill" style="width:92%"></div></div></div>
+        <div class="bar-row"><span>4</span><div class="bar-track"><div class="bar-fill" style="width:8%"></div></div></div>
+        <div class="bar-row"><span>3</span><div class="bar-track"><div class="bar-fill" style="width:2%"></div></div></div>
+        <div class="bar-row"><span>2</span><div class="bar-track"><div class="bar-fill" style="width:1%"></div></div></div>
+        <div class="bar-row"><span>1</span><div class="bar-track"><div class="bar-fill" style="width:2%"></div></div></div>
+      </div>
+    </div>
+    <div class="trust-note">
+      <h3>למה לקוחות חוזרים אלינו</h3>
+      <p>מ-100+ יחידות צבאיות, דרך 50+ קהילות ומועדים ועד 200+ חברות ומוסדות — אנחנו מדפיסים בכל כמות, בזמן שהבטחנו, ובמחיר הוגן. תוכלו לראות את כל הביקורות המלאות בעמוד הגוגל שלנו.<br><br>
+      <a href="https://www.google.com/search?q=אופנת+דינמו+ראשון+לציון" target="_blank" rel="noopener">צפו בביקורות בגוגל ←</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="section contact" id="contact">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="tag">בואו נדפיס</span>
+      <h2>מגיעים אלינו או מתקשרים</h2>
+    </div>
+    <div class="contact-inner">
+      <div class="info-card">
+        <h3>פרטי החנות</h3>
+        <div class="info-row-pair">
+          <div class="info-row">
+            <div class="ic">📍</div>
+            <div><b>כתובת</b><span>ז'בוטינסקי 16, ראשון לציון</span></div>
+          </div>
+          <div class="info-row">
+            <div class="ic">📞</div>
+            <div><b>טלפון</b><a href="tel:039692171">03-9692171</a></div>
+          </div>
+        </div>
+        <table class="hours-table">
+          <tr><td>ראשון – חמישי</td><td>9:30–19:30</td></tr>
+          <tr><td>שישי</td><td>9:30–13:30</td></tr>
+          <tr><td>שבת</td><td>סגור</td></tr>
+        </table>
+      </div>
+      <div class="cta-block">
+        <h3>רוצים חולצה בעיצוב שלכם?</h3>
+        <p>התקשרו עכשיו ונסגור יחד את העיצוב, הכמות והמחיר — הדפסה מקצועית תוך עד 72 שעות.</p>
+        <a class="btn btn-primary" href="tel:039692171">📞 03-9692171</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <b>אופנת דינמו</b> — הדפסה על חולצות · ז'בוטינסקי 16, ראשון לציון · 03-9692171<br>
+    © <span id="year"></span> כל הזכויות שמורות
+  </div>
+</footer>
+
+<script>
+  document.getElementById('year').textContent = new Date().getFullYear();
+</script>
+
+</body>
+</html>
